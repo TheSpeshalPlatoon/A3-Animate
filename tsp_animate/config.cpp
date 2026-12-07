@@ -208,7 +208,6 @@ class CfgMovesBasic {
     class ManActions {
 		tsp_animate_breach[] = {"tsp_animate_breach", "Gesture"};
 		tsp_animate_bang[] = {"tsp_animate_bang", "Gesture"};
-		tsp_animate_knock[] = {"tsp_animate_knock", "Gesture"};
 
 		tsp_animate_horns_loop[] = {"tsp_animate_horns_loop", "Gesture"};
 		tsp_animate_peace_loop[] = {"tsp_animate_peace_loop", "Gesture"};
@@ -385,7 +384,6 @@ class CfgGesturesMale {
 		class GestureNo;
 		class tsp_animate_breach: GestureNo {mask = "leftArm"; file = "tsp_animate\gestures\breach.rtm"; speed = 1; interpolationSpeed = 2; leftHandIKCurve[] = {0,1,0.1,0,0.9,0,1,1}; rightHandIKCurve[] = {1}; disableWeapons = false;};
 		class tsp_animate_bang: tsp_animate_breach {file = "tsp_animate\gestures\bang.rtm"; speed = 0.6;};		
-		class tsp_animate_knock: tsp_animate_bang {file = "tsp_animate\gestures\knock.rtm";};
 
 		//-- Gestures
 		class tsp_animate_horns_loop: tsp_animate_breach {file = "tsp_animate\emotes\horns_loop.rtm"; mask = "leftArm"; cancel = true; leftHandIKCurve[] = {0}; looped = true; disableWeapons = true;};

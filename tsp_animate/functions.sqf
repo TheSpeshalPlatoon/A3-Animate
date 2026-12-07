@@ -309,15 +309,17 @@ tsp_fnc_animate_slide = {
 };
 
 tsp_fnc_animate_react = {
-	params ["_unit"];
+	params ["_unit", ["_animation", ""]];
     if !(stance _unit in ["CROUCH", "STAND"]) exitWith {};
     if ("right" in animationState _unit || "left" in animationState _unit) exitWith {};
     if (count (["mtac", "mwlk", "mrun", "meva"] select {_x in animationState _unit}) == 0) exitWith {};
-	if (stance _unit == "STAND" && "df" in animationState _unit) then {[_unit, ["amovpercmsprslowwrfldf_amovppnemstpsraswrfldnon", 0, 0, false]] remoteExec ["switchMove"]};
-	if (stance _unit == "STAND" && "dr" in animationState _unit) then {[_unit, ["amovpercmstpsraswrfldnon_aadjppnemstpsraswrfldright", 0, 0, false]] remoteExec ["switchMove"]};
-	if (stance _unit == "STAND" && "dl" in animationState _unit) then {[_unit, ["amovpercmstpsraswrfldnon_aadjppnemstpsraswrfldleft", 0, 0, false]] remoteExec ["switchMove"]};
-	if (stance _unit == "CROUCH" && "dr" in animationState _unit) then {[_unit, ["amovpknlmstpsraswrfldnon_aadjppnemstpsraswrfldright", 0, 0, false]] remoteExec ["switchMove"]};
-	if (stance _unit == "CROUCH" && "dl" in animationState _unit) then {[_unit, ["amovpknlmstpsraswrfldnon_aadjppnemstpsraswrfldleft", 0, 0, false]] remoteExec ["switchMove"]};
+	if ("df" in animationState _unit) then {_animation = "amovpercmsprslowwrfldf_amovppnemstpsraswrfldnon"};
+	if ("dr" in animationState _unit) then {_animation = "amovpercmstpsraswrfldnon_aadjppnemstpsraswrfldright"};
+	if ("dl" in animationState _unit) then {_animation = "amovpercmstpsraswrfldnon_aadjppnemstpsraswrfldleft"};
+    if (currentWeapon _unit == handGunWeapon _unit && handGunWeapon _unit != "") then {_animation = _animation regexReplace ["wrfl", "wpst"]};
+    if (currentWeapon _unit == "") then {_animation = _animation regexReplace ["wrfl", "wnon"]};
+    if (stance _unit == "CROUCH") then {_animation = _animation regexReplace ["perc", "pknl"]};
+    if (_animation != "") then {[_unit, [_animation, 0, 0, false]] remoteExec ["switchMove"]};
     [5*tsp_cba_animate_shake, 2, 5] spawn tsp_fnc_shake;
 };
 

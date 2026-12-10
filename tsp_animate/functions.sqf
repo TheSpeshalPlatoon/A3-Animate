@@ -77,6 +77,7 @@ tsp_fnc_animate_sling_rifle = {  //[player, "tsp_sling_lanyard", false, ["SMG_05
     (_unit getVariable _slingClass+"holder") attachTo [_unit, _position, _bone, true]; 
     [_unit getVariable _slingClass+"holder", _rotation] call tsp_fnc_rotate;
     _unit setVariable [_slingClass+"weapon", [_unit getVariable _slingClass+"holder", _rifle]];  //-- This var stores [_holder, _rifle]
+    [_unit] call tsp_fnc_animate_sling_update_weight;  //-- Add mass of slung rifle
     if (_unarmed && vehicle _unit == _unit) then {_unit switchMove (animationState _unit regexReplace ["wrfl", "wnon"] regexReplace ["sras", "snon"] regexReplace ["slow", "snon"] regexReplace ["mtac", "mwlk"])};
     if (_unarmed && vehicle _unit == _unit) then {[_unit, (animationState _unit regexReplace ["wrfl", "wnon"] regexReplace ["sras", "snon"] regexReplace ["slow", "snon"] regexReplace ["mtac", "mwlk"])] remoteExec ["switchMove"]};
 };
@@ -134,6 +135,7 @@ tsp_fnc_animate_sling = {  //-- FUCK FUCK FUCK FUCK I DONT LIKE IT MAKE IT GO AW
             if (vehicle _unit == _unit && !_holster) then {_unit switchMove (if (stance _unit == "CROUCH") then {"amovpknlmstpslowwrfldnon_amovpknlmstpsraswrfldnon"} else {"amovpercmstpslowwrfldnon_amovpercmstpsraswrfldnon"})};
             if (_sling) then {[_unit, "tsp_animate_sling_swap"] remoteExec ["playActionNow"]};  //-- Dont overwrite if we slung a rifle beforehand
             _unit setVariable [_unslingClass+"weapon", []]; [_unit, primaryWeapon _unit] remoteExec ["selectWeapon"];
+            [_unit] call tsp_fnc_animate_sling_update_weight;  //-- Remove mass of unslung rifle
         }]
     };
     tsp_future pushBack [time + _time + 0.2, [_unit], {  //-- Walking speed changes with amount of slung weapons
@@ -148,6 +150,26 @@ tsp_fnc_animate_sling_get = {
     params ["_unit", ["_free", true], ["_inventory", tsp_slings arrayIntersect items (_this#0) + primaryWeaponItems (_this#0)]]; 
     if (_free) exitWith {(if (tsp_cba_animate_sling_required) then {_inventory} else {tsp_slings}) select {count (_unit getVariable [_x+'weapon', []]) == 0}};
     if (!_free) exitWith {tsp_slings select {count (_unit getVariable [_x+'weapon', []]) > 0}};
+};
+
+tsp_fnc_animate_sling_get_mass = {  //-- Mass of a rifle in getUnitLoadout format: [class, muzzle, pointer, optic, magazine1, magazine2, bipod]
+    params ["_class", ["_suppressor", ""], ["_pointer", ""], ["_optic", ""], ["_magazine1", []], ["_magazine2", []], ["_bipod", ""]];
+    private _mass = getNumber (configFile >> "CfgWeapons" >> _class >> "WeaponSlotsInfo" >> "mass");
+    {if (_x != "") then {_mass = _mass + getNumber (configFile >> "CfgWeapons" >> _x >> "ItemInfo" >> "mass")}} forEach [_suppressor, _pointer, _optic, _bipod];
+    {if (count _x > 0) then {_mass = _mass + getNumber (configFile >> "CfgMagazines" >> _x#0 >> "mass")}} forEach [_magazine1, _magazine2];
+    _mass
+};
+
+tsp_fnc_animate_sling_update_weight = {  //-- Slung rifles are not in the inventory, so add their mass to the ACE virtual load
+    params ["_unit"]; if (isNil "ace_movement_fnc_addLoadToUnitContainer") exitWith {};
+    private _mass = 0;
+    {
+        private _rifle = (_unit getVariable [_x+"weapon", []]) param [1, []];
+        if (count _rifle > 0) then {_mass = _mass + (_rifle call tsp_fnc_animate_sling_get_mass)};
+    } forEach tsp_slings;
+    _mass = _mass * tsp_cba_animate_sling_weight;
+    private _delta = _mass - (_unit getVariable ["tsp_sling_mass", 0]);  //-- Only add the difference from the last call
+    if (_delta != 0) then {[_unit, _unit, _delta] call ace_movement_fnc_addLoadToUnitContainer; _unit setVariable ["tsp_sling_mass", _mass]};
 };
 
 tsp_fnc_animate_sling_actions = {

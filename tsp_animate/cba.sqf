@@ -48,6 +48,9 @@ tsp_slings = "count (getArray (_x >> 'sling')) > 0" configClasses (configFile >>
 ["tsp_cba_animate_sling_required", "CHECKBOX", ["Require Sling", "Whether a sling is required to use sling system."], ["TSP Animate", "Sling"], true] call CBA_fnc_addSetting;
 ["tsp_cba_animate_sling_sprint", "CHECKBOX", ["Enable Sprinting", "Disable sprinting with slung weapon."], ["TSP Animate", "Sling"], false] call CBA_fnc_addSetting;
 ["tsp_cba_animate_sling_arsenal", "CHECKBOX", ["Unsling in Arsenal", "Unsling weapon when opening arsenal."], ["TSP Animate", "Sling"], false] call CBA_fnc_addSetting;
+["tsp_cba_animate_sling_weight", "SLIDER", ["Slung Weapon Weight", "Multiplier of slung weapon mass added to ACE load. 0 = off, 1 = full mass."], ["TSP Animate", "Sling"], [0, 2, 1, 2], 1, {
+    if (!isNil "playa" && {!isNull playa} && {!isNil "tsp_fnc_animate_sling_update_weight"}) then {[playa] call tsp_fnc_animate_sling_update_weight};
+}] call CBA_fnc_addSetting;
 
 ["tsp_cba_animate_attachment", "CHECKBOX", ["Attachment Change", "Play animation of attachment change."], ["TSP Animate", "Items"], true] call CBA_fnc_addSetting;
 ["tsp_cba_animate_throw", "CHECKBOX", ["Weapon Throwing", "Enables the throwing of weapons by hotkey."], ["TSP Animate", "Items"], true] call CBA_fnc_addSetting;

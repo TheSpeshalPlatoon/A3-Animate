@@ -120,7 +120,12 @@ tsp_fnc_animate_sling = {  //-- FUCK FUCK FUCK FUCK I DONT LIKE IT MAKE IT GO AW
         }];
     };
     if (_unsling) then {
-        if (currentWeapon _unit == secondaryWeapon _unit && secondaryWeapon _unit != "") then {[_unit, "tsp_animate_sling_launch"] remoteExec ["playActionNow"]; _time = 1};
+        if (currentWeapon _unit == secondaryWeapon _unit && secondaryWeapon _unit != "") then {
+            //-- Spent RHS disposable: RHS throws the tube away as soon as currentWeapon changes, so don't play the "put launcher on back" gesture, just draw the rifle
+            private _launcher = secondaryWeapon _unit;
+            private _spent = getNumber (configFile >> "CfgWeapons" >> _launcher >> "rhs_disposable") == 1 && {(toLower _launcher) select [count _launcher - 5] == "_used"};
+            if (!_spent) then {[_unit, "tsp_animate_sling_launch"] remoteExec ["playActionNow"]; _time = 1};
+        };
         if (currentWeapon _unit == binocular _unit && binocular _unit != "") then {[_unit, "tsp_animate_sling_unbino"] remoteExec ["playActionNow"]; _time = 0.7};
         tsp_future pushBack [time + _time, [_unit, _sling, _holster, if (_unslingClass == "auto") then {([_unit, false] call tsp_fnc_animate_sling_get)#0} else {_unslingClass}], {
             params ["_unit", "_sling", "_holster", "_unslingClass"]; if (isNil "_unslingClass") exitWith {};

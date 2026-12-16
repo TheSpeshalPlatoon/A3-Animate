@@ -1,6 +1,6 @@
 tsp_fnc_animate_captive = {
     params ["_unit", "_captive"];
-    _unit allowSprint false; [_unit, "", "tsp_animate_captor_wnon", "tsp_common_stop", true, true, true] spawn tsp_fnc_gesture_play;
+    [_unit, "tsp_captor", false, true] call tsp_fnc_animate_moveBlock; [_unit, "", "tsp_animate_captor_wnon", "tsp_common_stop", true, true, true] spawn tsp_fnc_gesture_play;
     _eh = _unit addEventHandler ["AnimStateChanged", {
         params ["_unit", "_anim"]; 
         {_anim = _anim regexReplace [_x, "wnon"]} forEach ["wrfl","wpst","wlnr","wbin"];
@@ -13,7 +13,7 @@ tsp_fnc_animate_captive = {
     _captive attachTo [_unit, [-0.15,0.7,0]];  
     waitUntil {sleep 0.1; isNull attachedTo _captive || stance _unit == "PRONE" || !("captor" in gestureState _unit)};
     _unit setVariable ["ace_captives_isEscorting", false, true];
-    _unit allowSprint true; [_unit] call tsp_fnc_gesture_stop; 
+    [_unit, "tsp_captor"] call tsp_fnc_animate_moveBlock; [_unit] call tsp_fnc_gesture_stop; 
     _unit removeEventHandler ["AnimStateChanged", _eh]; 
     {[_captive, _x] remoteExec ["enableAI", 0]} forEach ["ANIM", "MOVE"]; 
     [_captive, ["ace_AmovPercMstpScapWnonDnon", 0, 0, false]] remoteExec ["switchMove"];

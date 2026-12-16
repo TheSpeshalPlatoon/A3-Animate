@@ -141,9 +141,26 @@ tsp_fnc_animate_sling = {  //-- FUCK FUCK FUCK FUCK I DONT LIKE IT MAKE IT GO AW
     tsp_future pushBack [time + _time + 0.2, [_unit], {  //-- Walking speed changes with amount of slung weapons
         params ["_unit"]; _weapons = ([_unit, false] call tsp_fnc_animate_sling_get);
         if (primaryWeapon _unit != "") then {_weapons pushBack [primaryWeapon _unit]};
-        if (count _weapons <= 2) exitWith {_unit allowSprint true; _unit forceWalk false};
-        if (count _weapons > 2) exitWith {_unit allowSprint false; _unit forceWalk true};
+        private _heavy = count _weapons > 2;
+        [_unit, "tsp_sling", _heavy, _heavy] call tsp_fnc_animate_moveBlock;  //-- Don't call forceWalk/allowSprint directly, it would lift ACE's own locks
     }]
+};
+
+tsp_fnc_animate_moveBlock = {  //-- Walk/sprint lock keyed by reason, so ours don't clear ACE's (fatigue, escorting, dragging) or each other
+    params ["_unit", "_reason", ["_forceWalk", false], ["_blockSprint", false]];
+    if (isNull _unit) exitWith {};
+    if (!isNil "ace_common_fnc_statusEffect_set") exitWith {  //-- ACE: engine state = OR of all reasons
+        [_unit, "forceWalk", _reason, _forceWalk] call ace_common_fnc_statusEffect_set;
+        [_unit, "blockSprint", _reason, _blockSprint] call ace_common_fnc_statusEffect_set;
+    };
+    {  //-- No ACE: same idea with our own reason lists
+        _x params ["_var", "_set"];
+        private _list = _unit getVariable [_var, []];
+        if (_set) then {_list pushBackUnique _reason} else {_list = _list - [_reason]};
+        _unit setVariable [_var, _list];
+    } forEach [["tsp_moveBlock_walk", _forceWalk], ["tsp_moveBlock_sprint", _blockSprint]];
+    _unit forceWalk (count (_unit getVariable ["tsp_moveBlock_walk", []]) > 0);
+    _unit allowSprint (count (_unit getVariable ["tsp_moveBlock_sprint", []]) == 0);
 };
 
 tsp_fnc_animate_sling_get = {
